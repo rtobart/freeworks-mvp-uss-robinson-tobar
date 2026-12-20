@@ -22,3 +22,21 @@ Para ejecutar las pruebas desde `backend`
 ```bash
 python manage.py test
 ```
+
+## Ejecutar con Docker
+
+Desde la raíz del repositorio, con Docker y Docker Compose instalados
+
+```bash
+docker compose up --build
+```
+
+Abrir http://localhost:8000/api/. Compose aplica las migraciones al iniciar y guarda SQLite en el volumen `django_data`.
+
+Para detener los servicios
+
+```bash
+docker compose down
+```
+
+Esta configuración utiliza el servidor de desarrollo de Django para el MVP local.
