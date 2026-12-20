@@ -1,0 +1,25 @@
+:host { display: block; }
+h1, h2, h3, p { margin: 0; }
+h1 { color: #292824; font-size: clamp(32px, 4vw, 40px); line-height: 1.18; font-weight: 700; letter-spacing: -1.5px; }
+p { color: #686761; font-size: 15px; line-height: 1.55; }
+.intro p { margin-top: 10px; font-size: 16px; }
+.projects-section { margin-top: 38px; border-top: 1px solid #e7e6e2; padding-top: 25px; }
+h2 { color: #37352f; font-size: 23px; line-height: 1.3; font-weight: 650; letter-spacing: -.6px; }
+.empty-state { display: flex; align-items: flex-start; gap: 13px; padding: 20px 0 22px; }
+.empty-state svg { width: 23px; height: 23px; flex: 0 0 23px; color: #85827a; margin-top: 2px; }
+.empty-title { color: #47453f; font-weight: 600; margin-bottom: 2px; }
+.status-section { border-top: 1px solid #e7e6e2; margin-top: 14px; padding-top: 25px; }
+.status-row { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+.service-copy { flex: 1; }
+h3 { color: #47453f; font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.service-copy p, .connection, button { font-size: 14px; }
+.connection { color: #686761; white-space: nowrap; }
+.connection.online { color: #397453; }
+.connection.offline { color: #a13c37; }
+button { color: #47453f; background: #fff; border: 1px solid #d9d8d3; border-radius: 5px; padding: 7px 11px; font: inherit; font-size: 14px; cursor: pointer; }
+button:hover { background: #f5f4f1; }
+button:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 600px) {
+  .status-row { flex-wrap: wrap; gap: 10px 14px; }
+  .service-copy { flex: 1 0 100%; }
+}
