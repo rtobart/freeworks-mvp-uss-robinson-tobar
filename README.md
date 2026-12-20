@@ -2,9 +2,30 @@
 
 Panel web para que freelancers gestionen sus proyectos y entregables. Proyecto de Taller de Tecnologías Web de la USS, Robinson Tobar.
 
-## Backend Django
+## Ejecutar con Docker
 
-Requiere Python 3.12 o superior.
+Desde la raíz del repositorio
+
+```bash
+docker compose up --build
+```
+
+- Panel Angular en http://localhost:4200
+- API Django en http://localhost:8000/api/
+
+Compose aplica las migraciones y guarda SQLite en el volumen `django_data`. El frontend sirve la aplicación y redirige las solicitudes `/api/` al backend.
+
+Para personalizar la ruta de SQLite dentro del contenedor, copia `.env.example` a `.env`. Compose usa la ruta de ejemplo por defecto.
+
+Para detener los servicios
+
+```bash
+docker compose down
+```
+
+## Ejecutar sin Docker
+
+Backend con Python 3.12 o superior
 
 ```bash
 cd backend
@@ -15,28 +36,32 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Abrir http://127.0.0.1:8000/api/ para ver el mensaje de bienvenida.
+Frontend con Node.js 24 y npm, desde otra terminal
 
-Para ejecutar las pruebas desde `backend`
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+## Pruebas
+
+Backend, desde `backend` con el entorno virtual activo
 
 ```bash
 python manage.py test
 ```
 
-## Ejecutar con Docker
-
-Desde la raíz del repositorio, con Docker y Docker Compose instalados
+Frontend, desde `frontend`
 
 ```bash
-docker compose up --build
+npm test -- --watch=false
+npm run build
 ```
 
-Abrir http://localhost:8000/api/. Compose aplica las migraciones al iniciar y guarda SQLite en el volumen `django_data`.
-
-Para detener los servicios
+Pruebas E2E con los servicios Docker activos, desde `frontend`
 
 ```bash
-docker compose down
+npx playwright install chromium
+npm run test:e2e
 ```
-
-Esta configuración utiliza el servidor de desarrollo de Django para el MVP local.
