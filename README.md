@@ -85,3 +85,39 @@ docker compose exec backend python manage.py seed_demo
 Abre http://localhost:4200 y entra en Proyectos. El comando puede ejecutarse varias veces sin duplicar los ejemplos. La carga es opcional y conserva los registros existentes.
 
 El listado permite buscar por proyecto, descripción, cliente o entregable y filtrar por cliente, estado, prioridad y rango de vencimiento. El resumen muestra los proyectos atrasados y los que vencen dentro de los próximos siete días.
+
+## Flujo de uso
+
+1. Abre el resumen para consultar indicadores, distribución y vencimientos.
+2. En Proyectos, busca o filtra los registros y abre un detalle.
+3. Crea o edita proyectos y entregables. Registra comentarios desde el detalle.
+4. El progreso se calcula con los entregables marcados como entregados. Un proyecto vencido aparece atrasado salvo que esté finalizado.
+
+## Verificación con Docker
+
+Con los servicios activos
+
+```bash
+docker compose ps
+docker compose exec backend python manage.py test
+docker compose exec backend python manage.py makemigrations --check --dry-run
+```
+
+Para las pruebas de navegador, instala las dependencias del frontend y ejecuta desde esa carpeta
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+Las pruebas E2E crean registros temporales mediante la API y los eliminan al terminar. La carga `seed_demo` es independiente y se conserva en el volumen local.
+
+## Estructura
+
+- `backend/core/` contiene modelos, API, migraciones, pruebas y el comando de demostración.
+- `frontend/src/app/` contiene navegación, resumen, proyectos y servicios HTTP.
+- `frontend/e2e/` contiene las pruebas de navegador con Playwright.
+- `docker-compose.yml` coordina Django, Angular servido por Nginx y el volumen SQLite.
+
+El entorno está preparado para demostración local. La API no incluye autenticación y el servidor Django utiliza configuración de desarrollo.
