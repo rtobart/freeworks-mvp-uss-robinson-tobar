@@ -83,3 +83,5 @@ docker compose exec backend python manage.py seed_demo
 ```
 
 Abre http://localhost:4200 y entra en Proyectos. El comando puede ejecutarse varias veces sin duplicar los ejemplos. La carga es opcional y conserva los registros existentes.
+
+El listado permite buscar por proyecto, descripción, cliente o entregable y filtrar por cliente, estado, prioridad y rango de vencimiento. El resumen muestra los proyectos atrasados y los que vencen dentro de los próximos siete días.

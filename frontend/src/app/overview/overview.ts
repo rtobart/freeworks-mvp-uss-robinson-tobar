@@ -17,6 +17,7 @@ export class Overview implements OnInit {
   protected readonly total = computed(() => this.projects().length);
   protected readonly average = computed(() => this.total()
     ? Math.round(this.projects().reduce((sum, project) => sum + project.progress, 0) / this.total()) : 0);
+  protected readonly dueSoon = computed(() => this.projects().filter((project) => project.is_due_soon));
   protected readonly overdue = computed(() => this.projects().filter((project) => project.effective_status === 'delayed').length);
   protected readonly distribution = computed(() => (Object.keys(statusLabels) as Project['status'][]).map((status) => ({
     status,

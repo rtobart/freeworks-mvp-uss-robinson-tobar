@@ -31,6 +31,18 @@
         </div>
       }
     </div>
+    <div class="attention">
+      <h3>Próximos vencimientos</h3>
+      @for (project of dueSoon(); track project.id) {
+        <p><a [routerLink]="['/projects', project.id]">{{ project.name }}</a> · {{ project.due_date }}</p>
+      } @empty { <p>No hay proyectos próximos a vencer.</p> }
+      @if (dueSoon().length) {
+        <a routerLink="/projects" [queryParams]="{ attention: 'soon' }">Ver próximos vencimientos</a>
+      }
+      @if (overdue()) {
+        <p><a routerLink="/projects" [queryParams]="{ status: 'delayed' }">{{ overdue() }} proyectos atrasados</a></p>
+      }
+    </div>
   }
 </section>
 

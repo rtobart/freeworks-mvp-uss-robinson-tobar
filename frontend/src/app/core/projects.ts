@@ -19,6 +19,7 @@ export interface Project {
   status: 'pending' | 'in_progress' | 'completed' | 'delayed';
   effective_status: Project['status'];
   progress: number;
+  is_due_soon: boolean;
 }
 
 export interface Deliverable {
@@ -30,7 +31,7 @@ export interface Deliverable {
   status: 'pending' | 'delivered';
 }
 
-export type ProjectInput = Omit<Project, 'id' | 'client_name' | 'effective_status' | 'progress'>;
+export type ProjectInput = Omit<Project, 'id' | 'client_name' | 'effective_status' | 'progress' | 'is_due_soon'>;
 export type DeliverableInput = Omit<Deliverable, 'id'> & { project: number };
 
 export interface Comment {
@@ -62,7 +63,7 @@ export class ProjectsApi {
     return id ? this.http.patch<Deliverable>(`/api/deliverables/${encodeURIComponent(id)}/`, data)
       : this.http.post<Deliverable>('/api/deliverables/', data);
   }
-  list() { return this.http.get<Project[]>('/api/projects/'); }
+  list(filters: Record<string, string> = {}) { return this.http.get<Project[]>('/api/projects/', { params: filters }); }
   detail(id: string) { return this.http.get<Project>(`/api/projects/${encodeURIComponent(id)}/`); }
   deliverables(id: string) { return this.http.get<Deliverable[]>('/api/deliverables/', { params: { project: id } }); }
   addComment(project: number, content: string) {

@@ -103,3 +103,24 @@ class ProjectApiTests(APITestCase):
         }, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("content", response.data)
+
+    def test_search_filters_and_attention(self):
+        project = Project.objects.create(**self.project_data_without_client())
+        Deliverable.objects.create(
+            project=project, name="Prototipo móvil", due_date="2026-12-10", status="delivered",
+        )
+        with patch("core.views.timezone.localdate", return_value=date(2026, 12, 15)):
+            response = self.client.get(reverse("project-list"), {
+                "q": "Prototipo", "status": "in_progress", "priority": "high",
+                "client": self.client_record.pk, "attention": "soon",
+                "due_from": "2026-12-19", "due_to": "2026-12-21",
+            })
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["progress"], 100)
+        self.assertTrue(response.data[0]["is_due_soon"])
+
+    def test_invalid_filters_are_rejected(self):
+        for params in ({"status": "unknown"}, {"priority": "urgent"}, {"due_from": "invalid"}, {"client": "abc"}):
+            response = self.client.get(reverse("project-list"), params)
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
