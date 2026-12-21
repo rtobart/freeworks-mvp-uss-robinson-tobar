@@ -1,3 +1,4 @@
+from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
 from django.http import JsonResponse
 from rest_framework import status, viewsets
@@ -31,7 +32,10 @@ class ClientViewSet(viewsets.ModelViewSet):
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
-    queryset = Project.objects.select_related("client").order_by("id")
+    queryset = Project.objects.select_related("client").annotate(
+        total_deliverables=Count("deliverables"),
+        delivered_deliverables=Count("deliverables", filter=Q(deliverables__status=Deliverable.Status.DELIVERED)),
+    ).order_by("id")
     serializer_class = ProjectSerializer
 
 
