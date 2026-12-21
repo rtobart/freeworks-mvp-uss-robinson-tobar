@@ -86,3 +86,43 @@ test('el listado abre el detalle de un proyecto con sus entregables y comentario
     await request.delete(`/api/clients/${client.id}/`);
   }
 });
+
+test('los formularios crean y editan proyectos y entregables', async ({ page, request }) => {
+  const clientResponse = await request.post('/api/clients/', {
+    data: { name: 'Antonia Pérez', email: `form-${Date.now()}@example.com` },
+  });
+  expect(clientResponse.status()).toBe(201);
+  const client = await clientResponse.json();
+  let projectId: number | undefined;
+  try {
+    await page.goto('/projects/new');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByText('Selecciona un cliente.')).toBeVisible();
+    await page.getByLabel('Nombre del proyecto').fill('Portal de Antonia');
+    await page.getByLabel('Cliente', { exact: true }).selectOption({ label: client.name });
+    await page.getByLabel('Fecha de inicio').fill('2027-02-10');
+    await page.getByLabel('Fecha límite').fill('2027-02-01');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByText('La fecha límite debe ser igual o posterior al inicio.')).toBeVisible();
+    await page.getByLabel('Fecha límite').fill('2027-03-01');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByRole('heading', { name: 'Portal de Antonia' })).toBeVisible();
+    projectId = Number(new URL(page.url()).pathname.split('/').pop());
+    await page.getByRole('link', { name: 'Editar proyecto' }).click();
+    await page.getByLabel('Nombre del proyecto').fill('Portal actualizado');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByRole('heading', { name: 'Portal actualizado' })).toBeVisible();
+    await page.getByRole('link', { name: 'Agregar entregable' }).click();
+    await page.getByLabel('Nombre del entregable').fill('Diseño inicial');
+    await page.getByLabel('Fecha límite').fill('2027-02-20');
+    await page.getByRole('button', { name: 'Guardar entregable' }).click();
+    await expect(page.getByText('Diseño inicial')).toBeVisible();
+    await page.getByRole('link', { name: 'Editar', exact: true }).click();
+    await page.getByLabel('Estado').selectOption('delivered');
+    await page.getByRole('button', { name: 'Guardar entregable' }).click();
+    await expect(page.getByText('100% entregado')).toBeVisible();
+  } finally {
+    if (projectId) await request.delete(`/api/projects/${projectId}/`);
+    await request.delete(`/api/clients/${client.id}/`);
+  }
+});

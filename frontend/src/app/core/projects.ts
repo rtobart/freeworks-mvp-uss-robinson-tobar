@@ -1,6 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
+export interface Client {
+  id: number;
+  name: string;
+  email: string;
+}
+
 export interface Project {
   id: number;
   client: number;
@@ -24,6 +30,9 @@ export interface Deliverable {
   status: 'pending' | 'delivered';
 }
 
+export type ProjectInput = Omit<Project, 'id' | 'client_name' | 'effective_status' | 'progress'>;
+export type DeliverableInput = Omit<Deliverable, 'id'> & { project: number };
+
 export interface Comment {
   id: number;
   content: string;
@@ -42,6 +51,17 @@ export const priorityLabels: Record<Project['priority'], string> = {
 export class ProjectsApi {
   private readonly http = inject(HttpClient);
 
+  clients() { return this.http.get<Client[]>('/api/clients/'); }
+  createClient(data: Omit<Client, 'id'>) { return this.http.post<Client>('/api/clients/', data); }
+  saveProject(data: ProjectInput, id?: string) {
+    return id ? this.http.patch<Project>(`/api/projects/${encodeURIComponent(id)}/`, data)
+      : this.http.post<Project>('/api/projects/', data);
+  }
+  deliverable(id: string) { return this.http.get<Deliverable & { project: number }>(`/api/deliverables/${encodeURIComponent(id)}/`); }
+  saveDeliverable(data: DeliverableInput, id?: string) {
+    return id ? this.http.patch<Deliverable>(`/api/deliverables/${encodeURIComponent(id)}/`, data)
+      : this.http.post<Deliverable>('/api/deliverables/', data);
+  }
   list() { return this.http.get<Project[]>('/api/projects/'); }
   detail(id: string) { return this.http.get<Project>(`/api/projects/${encodeURIComponent(id)}/`); }
   deliverables(id: string) { return this.http.get<Deliverable[]>('/api/deliverables/', { params: { project: id } }); }

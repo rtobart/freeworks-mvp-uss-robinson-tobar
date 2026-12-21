@@ -15,3 +15,6 @@ section { border-top: 1px solid #e7e6e2; padding: 20px 0; margin-top: 16px; }
 .entry { padding: 10px 0; }
 progress { width: min(100%, 360px); height: 8px; accent-color: #77756f; }
 button { font: inherit; cursor: pointer; }
+.action { display: inline-block; color: #37352f; border: 1px solid #d9d8d3; border-radius: 5px; padding: 7px 11px; font-size: 14px; text-decoration: none; margin: 0 0 15px; }
+.action:hover { background: #f5f4f1; }
+.edit-link { margin-left: 12px; font-size: 14px; color: #686761; }

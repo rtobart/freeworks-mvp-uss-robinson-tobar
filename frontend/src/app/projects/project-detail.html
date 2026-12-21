@@ -6,6 +6,7 @@
   <button (click)="load()">Reintentar</button>
 } @else if (project(); as item) {
   <h1>{{ item.name }}</h1>
+  <a class="action" [routerLink]="['/projects', item.id, 'edit']">Editar proyecto</a>
   <p class="intro">{{ item.description }}</p>
   <div class="project-meta">
     <span>Cliente · {{ item.client_name }}</span>
@@ -21,9 +22,11 @@
   </section>
   <section>
     <h2>Entregables</h2>
+    <a class="action" [routerLink]="['/projects', item.id, 'deliverables', 'new']">Agregar entregable</a>
     @for (entry of deliverables(); track entry.id) {
       <div class="entry">
         <strong>{{ entry.name }}</strong>
+        <a class="edit-link" [routerLink]="['/projects', item.id, 'deliverables', entry.id, 'edit']">Editar</a>
         <p>{{ entry.description }}</p>
         <p>{{ entry.status === 'delivered' ? 'Entregado' : 'Pendiente' }} · {{ entry.due_date }}</p>
         @if (entry.simulated_file) { <p>Archivo: {{ entry.simulated_file }}</p> }
