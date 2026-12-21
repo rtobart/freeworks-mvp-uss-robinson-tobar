@@ -1,0 +1,71 @@
+<section class="intro">
+  <h1>Resumen general</h1>
+  <p>Consulta el avance de tus proyectos y entregables desde este espacio.</p>
+</section>
+
+<section class="projects-section" aria-labelledby="projects-title">
+  <div class="section-title">
+    <h2 id="projects-title">Actividad de proyectos</h2>
+    <a routerLink="/projects">Ver proyectos →</a>
+  </div>
+  @if (dashboardState() === 'loading') {
+    <p role="status">Cargando resumen…</p>
+  } @else if (dashboardState() === 'error') {
+    <p role="alert">No se pudo cargar el resumen.</p>
+    <button type="button" (click)="loadDashboard()">Reintentar</button>
+  } @else {
+    <div class="metrics">
+      <div><span>Proyectos</span><strong>{{ total() }}</strong></div>
+      <div><span>Progreso promedio</span><strong>{{ average() }}%</strong></div>
+      <div><span>Atrasados</span><strong [class.late]="overdue() > 0">{{ overdue() }}</strong></div>
+    </div>
+    <h3 class="chart-title">Distribución por estado</h3>
+    <div class="chart" aria-label="Cantidad de proyectos por estado">
+      @for (item of distribution(); track item.status) {
+        <div class="chart-row">
+          <span>{{ item.label }}</span>
+          <div class="track" aria-hidden="true">
+            <div class="bar" [class]="item.status" [style.width.%]="total() ? item.count * 100 / total() : 0"></div>
+          </div>
+          <strong>{{ item.count }}</strong>
+        </div>
+      }
+    </div>
+    <div class="attention">
+      <h3>Próximos vencimientos</h3>
+      @for (project of dueSoon(); track project.id) {
+        <p><a [routerLink]="['/projects', project.id]">{{ project.name }}</a> · {{ project.due_date }}</p>
+      } @empty { <p>No hay proyectos próximos a vencer.</p> }
+      @if (dueSoon().length) {
+        <a routerLink="/projects" [queryParams]="{ attention: 'soon' }">Ver próximos vencimientos</a>
+      }
+      @if (overdue()) {
+        <p><a routerLink="/projects" [queryParams]="{ status: 'delayed' }">{{ overdue() }} proyectos atrasados</a></p>
+      }
+    </div>
+  }
+</section>
+
+<section class="status-section" aria-labelledby="status-title">
+  <h2 id="status-title">Conexión</h2>
+  <div class="status-row">
+    <div class="service-copy">
+      <h3>API Django</h3>
+      <p aria-live="polite">
+        @switch (connection()) {
+          @case ('loading') { Comprobando conexión… }
+          @case ('connected') { {{ message() }} }
+          @case ('error') { No se pudo conectar con la API. }
+        }
+      </p>
+    </div>
+    <span class="connection" [class.online]="connection() === 'connected'" [class.offline]="connection() === 'error'">
+      @switch (connection()) {
+        @case ('loading') { Conectando }
+        @case ('connected') { Conectado }
+        @case ('error') { Sin conexión }
+      }
+    </span>
+    <button type="button" (click)="refreshConnection()" [disabled]="connection() === 'loading'">Actualizar</button>
+  </div>
+</section>

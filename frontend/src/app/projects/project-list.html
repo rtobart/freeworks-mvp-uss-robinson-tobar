@@ -1,0 +1,49 @@
+<h1>Proyectos</h1>
+<p class="intro">Revisa los proyectos y el avance de cada entrega.</p>
+<a class="action" routerLink="/projects/new">Nuevo proyecto</a>
+<form class="filters" [formGroup]="form" (ngSubmit)="apply()">
+  <label>Buscar
+    <input formControlName="q" placeholder="Proyecto, cliente o entregable" />
+  </label>
+  <label>Cliente
+    <select formControlName="client">
+      <option value="">Todos</option>
+      @for (client of clients(); track client.id) { <option [value]="client.id">{{ client.name }}</option> }
+    </select>
+  </label>
+  <label>Estado
+    <select formControlName="status">
+      <option value="">Todos</option>
+      @for (item of statuses | keyvalue; track item.key) { <option [value]="item.key">{{ item.value }}</option> }
+    </select>
+  </label>
+  <label>Prioridad
+    <select formControlName="priority">
+      <option value="">Todas</option>
+      @for (item of priorities | keyvalue; track item.key) { <option [value]="item.key">{{ item.value }}</option> }
+    </select>
+  </label>
+  <label>Vence desde <input type="date" formControlName="due_from" /></label>
+  <label>Vence hasta <input type="date" formControlName="due_to" /></label>
+  @if (form.controls.attention.value === 'soon') {
+    <span>Vencen en los próximos 7 días</span>
+  }
+  <div class="filter-actions">
+    <button type="submit">Aplicar filtros</button>
+    <button type="button" (click)="clear()">Limpiar</button>
+  </div>
+</form>
+@if (state() === 'loading') {
+  <p role="status">Cargando proyectos…</p>
+} @else if (state() === 'error') {
+  <p role="alert">No se pudieron cargar los proyectos.</p>
+  <button (click)="load()">Reintentar</button>
+} @else if (projects().length === 0) {
+  <p>No hay proyectos que coincidan con la búsqueda.</p>
+} @else {
+  <div class="project-list">
+    @for (project of projects(); track project.id) {
+      <app-project-row [project]="project" />
+    }
+  </div>
+}

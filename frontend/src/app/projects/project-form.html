@@ -1,0 +1,57 @@
+<a class="back" [routerLink]="cancelLink()">← Volver</a>
+<h1>{{ id ? 'Editar proyecto' : 'Nuevo proyecto' }}</h1>
+@if (loading()) {
+  <p role="status">Cargando datos…</p>
+} @else {
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (!loaded()) {
+    <button type="button" (click)="load()">Reintentar</button>
+  } @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label>Nombre del proyecto
+      <input formControlName="name" maxlength="150" />
+      @if (submitted() && form.controls.name.invalid) { <small class="error">Ingresa entre 3 y 150 caracteres.</small> }
+    </label>
+    <label>Descripción
+      <textarea formControlName="description" maxlength="5000" rows="3"></textarea>
+    </label>
+    <label>Cliente
+      <select formControlName="client" aria-label="Cliente">
+        <option [ngValue]="0">Selecciona un cliente</option>
+        @for (client of clients(); track client.id) { <option [ngValue]="client.id">{{ client.name }}</option> }
+      </select>
+      @if (submitted() && form.controls.client.invalid) { <small class="error">Selecciona un cliente.</small> }
+    </label>
+    <button type="button" class="text-button" (click)="showClient.set(!showClient())">{{ showClient() ? 'Cancelar nuevo cliente' : 'Agregar cliente' }}</button>
+    <div class="columns">
+      <label>Fecha de inicio <input type="date" formControlName="start_date" /></label>
+      <label>Fecha límite <input type="date" formControlName="due_date" /></label>
+    </div>
+    @if (submitted() && (form.controls.start_date.invalid || form.controls.due_date.invalid)) { <small class="error">Completa ambas fechas.</small> }
+    @if (submitted() && dateInvalid()) { <small class="error">La fecha límite debe ser igual o posterior al inicio.</small> }
+    <div class="columns">
+      <label>Prioridad
+        <select formControlName="priority">
+          @for (option of priorities; track option[0]) { <option [value]="option[0]">{{ option[1] }}</option> }
+        </select>
+      </label>
+      <label>Estado
+        <select formControlName="status">
+          @for (status of allowedStatuses(); track status) { <option [value]="status">{{ statusLabels[status] }}</option> }
+        </select>
+      </label>
+    </div>
+    <button type="submit" [disabled]="saving()">Guardar proyecto</button>
+  </form>
+  }
+  @if (showClient()) {
+    <form class="client-form" [formGroup]="clientForm" (ngSubmit)="addClient()" novalidate>
+      <h2>Nuevo cliente</h2>
+      <label>Nombre <input formControlName="name" /></label>
+      @if (clientSubmitted() && clientForm.controls.name.invalid) { <small class="error">Ingresa al menos 3 caracteres.</small> }
+      <label>Correo <input type="email" formControlName="email" /></label>
+      @if (clientSubmitted() && clientForm.controls.email.invalid) { <small class="error">Ingresa un correo válido.</small> }
+      <button type="submit" [disabled]="saving()">Guardar cliente</button>
+    </form>
+  }
+}
