@@ -1,0 +1,24 @@
+<a class="back" [routerLink]="['/projects', projectId]">← Volver al proyecto</a>
+<h1>{{ id ? 'Editar entregable' : 'Nuevo entregable' }}</h1>
+@if (loading()) {
+  <p role="status">Cargando entregable…</p>
+} @else {
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (ready()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label>Nombre del entregable <input formControlName="name" maxlength="150" /></label>
+    @if (submitted() && form.controls.name.invalid) { <small class="error">Ingresa entre 3 y 150 caracteres.</small> }
+    <label>Descripción <textarea formControlName="description" rows="3" maxlength="5000"></textarea></label>
+    <label>Fecha límite <input type="date" formControlName="due_date" /></label>
+    @if (submitted() && form.controls.due_date.invalid) { <small class="error">Ingresa una fecha válida.</small> }
+    <label>Archivo simulado <input formControlName="simulated_file" maxlength="255" placeholder="diseño.pdf" /></label>
+    <label>Estado
+      <select formControlName="status">
+        <option value="pending">Pendiente</option>
+        <option value="delivered">Entregado</option>
+      </select>
+    </label>
+    <button type="submit" [disabled]="saving()">Guardar entregable</button>
+  </form>
+  }
+}

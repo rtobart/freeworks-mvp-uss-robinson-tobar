@@ -1,5 +1,6 @@
 <h1>Proyectos</h1>
 <p class="intro">Revisa los proyectos y el avance de cada entrega.</p>
+<a class="action" routerLink="/projects/new">Nuevo proyecto</a>
 @if (state() === 'loading') {
   <p role="status">Cargando proyectos…</p>
 } @else if (state() === 'error') {

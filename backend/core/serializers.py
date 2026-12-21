@@ -10,6 +10,8 @@ class ClientSerializer(serializers.ModelSerializer):
 
 
 class ProjectSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(min_length=3, max_length=150)
+    description = serializers.CharField(max_length=5000, required=False, allow_blank=True)
     client_name = serializers.CharField(source="client.name", read_only=True)
     progress = serializers.ReadOnlyField()
     effective_status = serializers.ReadOnlyField()
@@ -29,6 +31,8 @@ class ProjectSerializer(serializers.ModelSerializer):
 
 
 class DeliverableSerializer(serializers.ModelSerializer):
+    name = serializers.CharField(min_length=3, max_length=150)
+    description = serializers.CharField(max_length=5000, required=False, allow_blank=True)
     class Meta:
         model = Deliverable
         fields = ["id", "project", "name", "description", "due_date", "simulated_file", "status"]
