@@ -37,7 +37,7 @@
       </label>
       <label>Estado
         <select formControlName="status">
-          @for (option of statuses; track option[0]) { <option [value]="option[0]">{{ option[1] }}</option> }
+          @for (status of allowedStatuses(); track status) { <option [value]="status">{{ statusLabels[status] }}</option> }
         </select>
       </label>
     </div>

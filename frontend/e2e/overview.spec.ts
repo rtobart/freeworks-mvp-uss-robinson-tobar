@@ -46,6 +46,9 @@ test('la API guarda y actualiza un proyecto desde el servicio web', async ({ req
     expect(deliverable.status()).toBe(201);
     const progress = await request.get(`/api/projects/${projectId}/`);
     expect((await progress.json()).progress).toBe(100);
+    expect((await request.patch(`/api/projects/${projectId}/`, {
+      data: { status: 'in_progress' },
+    })).status()).toBe(200);
     const updated = await request.patch(`/api/projects/${projectId}/`, {
       data: { status: 'completed' },
     });
@@ -232,5 +235,35 @@ test('flujo completo de gestión desde el panel', async ({ page, request }) => {
       }
       await request.delete(`/api/clients/${clientId}/`);
     }
+  }
+});
+
+test('el formulario respeta las transiciones y exige entregables antes de finalizar', async ({ page, request }) => {
+  const client = await (await request.post('/api/clients/', {
+    data: { name: 'Paula Ríos', email: `transicion-${Date.now()}@example.com` },
+  })).json();
+  let projectId: number | undefined;
+  try {
+    const response = await request.post('/api/projects/', {
+      data: { client: client.id, name: 'Proyecto de Paula', start_date: '2027-01-01',
+        due_date: '2027-12-20', status: 'in_progress' },
+    });
+    expect(response.status()).toBe(201);
+    projectId = (await response.json()).id;
+    await page.goto(`/projects/${projectId}/edit`);
+    await page.getByLabel('Estado').selectOption('completed');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Entrega todos los entregables antes de finalizar el proyecto.');
+    expect((await request.post('/api/deliverables/', {
+      data: { project: projectId, name: 'Entrega de Paula', due_date: '2027-02-01', status: 'delivered' },
+    })).status()).toBe(201);
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByText('Finalizado', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Editar proyecto' }).click();
+    await expect(page.getByLabel('Estado').locator('option')).toHaveCount(2);
+    await expect(page.getByLabel('Estado').locator('option[value="pending"]')).toHaveCount(0);
+  } finally {
+    if (projectId) await request.delete(`/api/projects/${projectId}/`);
+    await request.delete(`/api/clients/${client.id}/`);
   }
 });

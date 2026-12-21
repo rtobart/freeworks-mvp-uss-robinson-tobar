@@ -2,11 +2,12 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { ProjectStatus } from '../shared/project-status';
 import { Comment, Deliverable, Project, ProjectsApi, priorityLabels, statusLabels } from '../core/projects';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, ProjectStatus],
   templateUrl: './project-detail.html',
   styleUrl: './projects.css',
 })

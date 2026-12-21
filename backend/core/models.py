@@ -35,6 +35,25 @@ class Project(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
 
     @property
+    def allowed_statuses(self):
+        transitions = {
+            self.Status.PENDING: (self.Status.IN_PROGRESS, self.Status.DELAYED),
+            self.Status.IN_PROGRESS: (self.Status.PENDING, self.Status.DELAYED, self.Status.COMPLETED),
+            self.Status.DELAYED: (self.Status.IN_PROGRESS, self.Status.COMPLETED),
+            self.Status.COMPLETED: (self.Status.IN_PROGRESS,),
+        }
+        return [self.status, *transitions.get(self.status, ())]
+
+    def validate_status_change(self, new_status):
+        if new_status == self.status:
+            return
+        if new_status not in self.allowed_statuses:
+            raise ValidationError("Este cambio de estado no está permitido.")
+        if new_status == self.Status.COMPLETED:
+            if not self.deliverables.exists() or self.deliverables.exclude(status=Deliverable.Status.DELIVERED).exists():
+                raise ValidationError("Entrega todos los entregables antes de finalizar el proyecto.")
+
+    @property
     def progress(self):
         if hasattr(self, "total_deliverables") and hasattr(self, "delivered_deliverables"):
             total = self.total_deliverables

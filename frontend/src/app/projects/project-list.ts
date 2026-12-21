@@ -2,11 +2,12 @@ import { KeyValuePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ProjectRow } from '../shared/project-row';
 import { Client, Project, ProjectsApi, priorityLabels, statusLabels } from '../core/projects';
 
 @Component({
   selector: 'app-project-list',
-  imports: [RouterLink, ReactiveFormsModule, KeyValuePipe],
+  imports: [RouterLink, ReactiveFormsModule, KeyValuePipe, ProjectRow],
   templateUrl: './project-list.html',
   styleUrl: './projects.css',
 })
