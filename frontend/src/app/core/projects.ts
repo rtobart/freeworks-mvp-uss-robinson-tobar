@@ -20,6 +20,7 @@ export interface Project {
   effective_status: Project['status'];
   progress: number;
   is_due_soon: boolean;
+  allowed_statuses: Project['status'][];
 }
 
 export interface Deliverable {
@@ -31,7 +32,7 @@ export interface Deliverable {
   status: 'pending' | 'delivered';
 }
 
-export type ProjectInput = Omit<Project, 'id' | 'client_name' | 'effective_status' | 'progress' | 'is_due_soon'>;
+export type ProjectInput = Omit<Project, 'id' | 'client_name' | 'effective_status' | 'progress' | 'is_due_soon' | 'allowed_statuses'>;
 export type DeliverableInput = Omit<Deliverable, 'id'> & { project: number };
 
 export interface Comment {

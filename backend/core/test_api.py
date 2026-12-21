@@ -28,6 +28,7 @@ class ProjectApiTests(APITestCase):
         detail = reverse("project-detail", args=[project_id])
         self.assertEqual(self.client.get(detail).status_code, status.HTTP_200_OK)
         self.assertEqual(self.client.get(reverse("project-list")).data[0]["name"], "Sitio web")
+        Deliverable.objects.create(project_id=project_id, name="Entrega", due_date="2026-12-15", status="delivered")
         self.assertEqual(self.client.patch(detail, {"status": "completed"}, format="json").status_code, status.HTTP_200_OK)
         self.assertEqual(self.client.delete(detail).status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Project.objects.exists())
@@ -85,6 +86,7 @@ class ProjectApiTests(APITestCase):
             response = self.client.get(detail)
         self.assertEqual(response.data["progress"], 50)
         self.assertEqual(response.data["effective_status"], "delayed")
+        project.deliverables.update(status=Deliverable.Status.DELIVERED)
         response = self.client.patch(detail, {"status": "completed"}, format="json")
         self.assertEqual(response.data["effective_status"], "completed")
 
@@ -124,3 +126,24 @@ class ProjectApiTests(APITestCase):
         for params in ({"status": "unknown"}, {"priority": "urgent"}, {"due_from": "invalid"}, {"client": "abc"}):
             response = self.client.get(reverse("project-list"), params)
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_status_transitions_require_delivered_work(self):
+        response = self.client.post(reverse("project-list"), {
+            **self.project_data, "status": "completed",
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        project = Project.objects.create(**{**self.project_data_without_client(), "status": "pending"})
+        detail = reverse("project-detail", args=[project.pk])
+        self.assertEqual(self.client.patch(detail, {"status": "completed"}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(detail, {"status": "in_progress"}, format="json").status_code, 200)
+        self.assertEqual(self.client.patch(detail, {"status": "completed"}, format="json").status_code, 400)
+        delivery = Deliverable.objects.create(project=project, name="Entrega", due_date="2026-12-15")
+        self.assertEqual(self.client.patch(detail, {"status": "completed"}, format="json").status_code, 400)
+        delivery.status = Deliverable.Status.DELIVERED
+        delivery.save()
+        completed = self.client.patch(detail, {"status": "completed"}, format="json")
+        self.assertEqual(completed.status_code, 200)
+        self.assertIn("in_progress", completed.data["allowed_statuses"])
+        self.assertEqual(self.client.patch(detail, {"status": "pending"}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(detail, {"status": "in_progress"}, format="json").status_code, 200)

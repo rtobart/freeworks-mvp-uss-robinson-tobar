@@ -121,3 +121,9 @@ Las pruebas E2E crean registros temporales mediante la API y los eliminan al ter
 - `docker-compose.yml` coordina Django, Angular servido por Nginx y el volumen SQLite.
 
 El entorno está preparado para demostración local. La API no incluye autenticación y el servidor Django utiliza configuración de desarrollo.
+
+## Transiciones de estado
+
+Un proyecto nuevo comienza pendiente o en progreso. Desde pendiente puede pasar a progreso o atrasado. Desde progreso puede volver a pendiente, marcarse atrasado o finalizar. Un proyecto atrasado puede volver a progreso o finalizar. Un proyecto finalizado puede reabrirse a progreso.
+
+Para finalizar se requiere al menos un entregable y que todos estén entregados. El estado efectivo también refleja el vencimiento de la fecha límite.

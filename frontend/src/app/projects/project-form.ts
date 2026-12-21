@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -23,7 +24,8 @@ export class ProjectForm implements OnInit {
   protected readonly saving = signal(false);
   protected readonly submitted = signal(false);
   protected readonly showClient = signal(false);
-  protected readonly statuses = Object.entries(statusLabels) as [Project['status'], string][];
+  protected readonly allowedStatuses = signal<Project['status'][]>(['pending', 'in_progress']);
+  protected readonly statusLabels = statusLabels;
   protected readonly priorities = Object.entries(priorityLabels) as [Project['priority'], string][];
   protected readonly form = this.fb.nonNullable.group({
     client: [0, Validators.min(1)],
@@ -48,7 +50,10 @@ export class ProjectForm implements OnInit {
     forkJoin({ clients: this.api.clients(), project: this.id ? this.api.detail(this.id) : of(null) }).subscribe({
       next: ({ clients, project }) => {
         this.clients.set(clients);
-        if (project) this.form.patchValue(project);
+        if (project) {
+          this.form.patchValue(project);
+          this.allowedStatuses.set(project.allowed_statuses);
+        }
         this.loaded.set(true);
         this.loading.set(false);
       },
@@ -68,7 +73,10 @@ export class ProjectForm implements OnInit {
     this.error.set('');
     this.api.saveProject(this.form.getRawValue(), this.id).subscribe({
       next: (project) => { void this.router.navigate(['/projects', project.id]); },
-      error: () => { this.saving.set(false); this.error.set('No se pudo guardar. Revisa los datos e inténtalo nuevamente.'); },
+      error: (response: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.error.set(response.error?.status?.[0] ?? 'No se pudo guardar. Revisa los datos e inténtalo nuevamente.');
+      },
     });
   }
 
