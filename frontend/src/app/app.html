@@ -3,12 +3,18 @@
     <a class="brand" routerLink="/">FreeWorks</a>
     <div class="nav-label">Espacio de trabajo</div>
     <nav aria-label="Navegación principal">
-      <a class="nav-link" routerLink="/" aria-current="page">
+      <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4.5" y="3.5" width="15" height="17" rx="2"/>
           <path d="M8 8h8M8 12h8M8 16h5"/>
         </svg>
         Resumen
+      </a>
+      <a class="nav-link" routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>
+        </svg>
+        Proyectos
       </a>
     </nav>
   </aside>
@@ -16,7 +22,7 @@
     <header class="topbar" aria-label="Ubicación actual">
       <span>Espacio de trabajo</span>
       <span class="separator" aria-hidden="true">/</span>
-      <span class="current">Resumen</span>
+      <span class="current">{{ section() }}</span>
     </header>
     <div class="content"><router-outlet /></div>
   </main>

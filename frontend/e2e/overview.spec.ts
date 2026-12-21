@@ -57,3 +57,32 @@ test('la API guarda y actualiza un proyecto desde el servicio web', async ({ req
     await request.delete(`/api/clients/${client.id}/`);
   }
 });
+
+test('el listado abre el detalle de un proyecto con sus entregables y comentarios', async ({ page, request }) => {
+  const client = await (await request.post('/api/clients/', {
+    data: { name: 'Antonia Pérez', email: `antonia-${Date.now()}@example.com` },
+  })).json();
+  let projectId: number | undefined;
+  try {
+    const response = await request.post('/api/projects/', {
+      data: { client: client.id, name: 'Portal de prueba chileno', start_date: '2026-12-01', due_date: '2027-12-20' },
+    });
+    expect(response.status()).toBe(201);
+    projectId = (await response.json()).id;
+    expect((await request.post('/api/deliverables/', {
+      data: { project: projectId, name: 'Diseño inicial', due_date: '2027-01-10', status: 'delivered' },
+    })).status()).toBe(201);
+    expect((await request.post('/api/comments/', {
+      data: { project: projectId, content: 'Revisión de Antonia.' },
+    })).status()).toBe(201);
+    await page.goto('/projects');
+    await page.getByRole('link', { name: /Portal de prueba chileno/ }).click();
+    await expect(page.getByRole('heading', { name: 'Portal de prueba chileno' })).toBeVisible();
+    await expect(page.getByText('100% entregado')).toBeVisible();
+    await expect(page.getByText('Diseño inicial')).toBeVisible();
+    await expect(page.getByText('Revisión de Antonia.')).toBeVisible();
+  } finally {
+    if (projectId) await request.delete(`/api/projects/${projectId}/`);
+    await request.delete(`/api/clients/${client.id}/`);
+  }
+});

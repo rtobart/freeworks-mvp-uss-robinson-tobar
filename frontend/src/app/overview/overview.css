@@ -23,3 +23,5 @@ button:disabled { opacity: .6; cursor: wait; }
   .status-row { flex-wrap: wrap; gap: 10px 14px; }
   .service-copy { flex: 1 0 100%; }
 }
+.project-link { margin: 14px 0 20px; }
+.project-link a { color: #47453f; text-underline-offset: 3px; }

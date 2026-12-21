@@ -1,0 +1,27 @@
+<h1>Proyectos</h1>
+<p class="intro">Revisa los proyectos y el avance de cada entrega.</p>
+@if (state() === 'loading') {
+  <p role="status">Cargando proyectos…</p>
+} @else if (state() === 'error') {
+  <p role="alert">No se pudieron cargar los proyectos.</p>
+  <button (click)="load()">Reintentar</button>
+} @else if (projects().length === 0) {
+  <p>Aún no hay proyectos registrados.</p>
+} @else {
+  <div class="project-list">
+    @for (project of projects(); track project.id) {
+      <a class="project-row" [routerLink]="['/projects', project.id]">
+        <div class="project-main">
+          <strong>{{ project.name }}</strong>
+          <span>{{ project.client_name }} · {{ project.description }}</span>
+        </div>
+        <div class="project-meta">
+          <span>{{ statuses[project.effective_status] }}</span>
+          <span>Prioridad {{ priorities[project.priority] }}</span>
+          <span>Vence {{ project.due_date }}</span>
+          <span>{{ project.progress }}% entregado</span>
+        </div>
+      </a>
+    }
+  </div>
+}
