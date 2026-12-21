@@ -4,8 +4,34 @@
 </section>
 
 <section class="projects-section" aria-labelledby="projects-title">
-  <h2 id="projects-title">Proyectos</h2>
-  <p class="project-link"><a routerLink="/projects">Ver listado de proyectos →</a></p>
+  <div class="section-title">
+    <h2 id="projects-title">Actividad de proyectos</h2>
+    <a routerLink="/projects">Ver proyectos →</a>
+  </div>
+  @if (dashboardState() === 'loading') {
+    <p role="status">Cargando resumen…</p>
+  } @else if (dashboardState() === 'error') {
+    <p role="alert">No se pudo cargar el resumen.</p>
+    <button type="button" (click)="loadDashboard()">Reintentar</button>
+  } @else {
+    <div class="metrics">
+      <div><span>Proyectos</span><strong>{{ total() }}</strong></div>
+      <div><span>Progreso promedio</span><strong>{{ average() }}%</strong></div>
+      <div><span>Atrasados</span><strong [class.late]="overdue() > 0">{{ overdue() }}</strong></div>
+    </div>
+    <h3 class="chart-title">Distribución por estado</h3>
+    <div class="chart" aria-label="Cantidad de proyectos por estado">
+      @for (item of distribution(); track item.status) {
+        <div class="chart-row">
+          <span>{{ item.label }}</span>
+          <div class="track" aria-hidden="true">
+            <div class="bar" [class]="item.status" [style.width.%]="total() ? item.count * 100 / total() : 0"></div>
+          </div>
+          <strong>{{ item.count }}</strong>
+        </div>
+      }
+    </div>
+  }
 </section>
 
 <section class="status-section" aria-labelledby="status-title">
