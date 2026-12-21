@@ -1,16 +1,24 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Comment, Deliverable, Project, ProjectsApi, priorityLabels, statusLabels } from '../core/projects';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './project-detail.html',
   styleUrl: './projects.css',
 })
 export class ProjectDetail implements OnInit {
   private readonly api = inject(ProjectsApi);
+  private readonly fb = inject(FormBuilder);
+  protected readonly commentForm = this.fb.nonNullable.group({
+    content: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(2000)]],
+  });
+  protected readonly commentSubmitted = signal(false);
+  protected readonly commentSaving = signal(false);
+  protected readonly commentError = signal('');
   private readonly route = inject(ActivatedRoute);
   protected readonly project = signal<Project | null>(null);
   protected readonly deliverables = signal<Deliverable[]>([]);
@@ -21,6 +29,27 @@ export class ProjectDetail implements OnInit {
 
   ngOnInit() {
     this.route.paramMap.subscribe(() => this.load());
+  }
+
+  protected addComment() {
+    this.commentSubmitted.set(true);
+    const content = this.commentForm.controls.content.value.trim();
+    const project = this.project();
+    if (!project || content.length < 3 || this.commentForm.invalid || this.commentSaving()) return;
+    this.commentSaving.set(true);
+    this.commentError.set('');
+    this.api.addComment(project.id, content).subscribe({
+      next: (comment) => {
+        this.comments.update((comments) => [comment, ...comments]);
+        this.commentForm.reset();
+        this.commentSubmitted.set(false);
+        this.commentSaving.set(false);
+      },
+      error: () => {
+        this.commentSaving.set(false);
+        this.commentError.set('No se pudo guardar el comentario. Inténtalo nuevamente.');
+      },
+    });
   }
 
   protected load() {

@@ -81,6 +81,11 @@ test('el listado abre el detalle de un proyecto con sus entregables y comentario
     await expect(page.getByText('100% entregado')).toBeVisible();
     await expect(page.getByText('Diseño inicial')).toBeVisible();
     await expect(page.getByText('Revisión de Antonia.')).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar comentario' }).click();
+    await expect(page.getByText('Ingresa entre 3 y 2000 caracteres.')).toBeVisible();
+    await page.getByLabel('Nuevo comentario').fill('Entrega revisada por Antonia.');
+    await page.getByRole('button', { name: 'Guardar comentario' }).click();
+    await expect(page.getByText('Entrega revisada por Antonia.')).toBeVisible();
   } finally {
     if (projectId) await request.delete(`/api/projects/${projectId}/`);
     await request.delete(`/api/clients/${client.id}/`);

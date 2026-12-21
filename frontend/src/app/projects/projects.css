@@ -18,3 +18,8 @@ button { font: inherit; cursor: pointer; }
 .action { display: inline-block; color: #37352f; border: 1px solid #d9d8d3; border-radius: 5px; padding: 7px 11px; font-size: 14px; text-decoration: none; margin: 0 0 15px; }
 .action:hover { background: #f5f4f1; }
 .edit-link { margin-left: 12px; font-size: 14px; color: #686761; }
+.comment-form { display: grid; gap: 8px; max-width: 620px; margin: 0 0 14px; }
+.comment-form label { font-size: 14px; font-weight: 600; }
+.comment-form textarea { font: inherit; color: inherit; border: 1px solid #d9d8d3; border-radius: 5px; padding: 9px; resize: vertical; }
+.comment-form button { justify-self: start; background: #37352f; color: white; border: 0; border-radius: 5px; padding: 8px 12px; font-size: 14px; }
+.error { color: #a13c37; }

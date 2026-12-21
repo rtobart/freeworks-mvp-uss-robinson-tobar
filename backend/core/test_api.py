@@ -95,3 +95,11 @@ class ProjectApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["progress"], 0)
         self.assertNotEqual(response.data["effective_status"], "completed")
+
+    def test_comment_rejects_short_content(self):
+        project = Project.objects.create(**self.project_data_without_client())
+        response = self.client.post(reverse("comment-list"), {
+            "project": project.pk, "content": "  x  ",
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("content", response.data)

@@ -65,5 +65,8 @@ export class ProjectsApi {
   list() { return this.http.get<Project[]>('/api/projects/'); }
   detail(id: string) { return this.http.get<Project>(`/api/projects/${encodeURIComponent(id)}/`); }
   deliverables(id: string) { return this.http.get<Deliverable[]>('/api/deliverables/', { params: { project: id } }); }
+  addComment(project: number, content: string) {
+    return this.http.post<Comment>('/api/comments/', { project, content });
+  }
   comments(id: string) { return this.http.get<Comment[]>('/api/comments/', { params: { project: id } }); }
 }

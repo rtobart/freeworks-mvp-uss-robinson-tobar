@@ -35,6 +35,15 @@
   </section>
   <section>
     <h2>Comentarios</h2>
+    <form class="comment-form" [formGroup]="commentForm" (ngSubmit)="addComment()" novalidate>
+      <label for="comment-content">Nuevo comentario</label>
+      <textarea id="comment-content" formControlName="content" rows="3" maxlength="2000"></textarea>
+      @if (commentSubmitted() && (commentForm.controls.content.invalid || commentForm.controls.content.value.trim().length < 3)) {
+        <small class="error" role="alert">Ingresa entre 3 y 2000 caracteres.</small>
+      }
+      @if (commentError()) { <small class="error" role="alert">{{ commentError() }}</small> }
+      <button type="submit" [disabled]="commentSaving()">Guardar comentario</button>
+    </form>
     @for (comment of comments(); track comment.id) {
       <div class="entry"><p>{{ comment.content }}</p><small>{{ comment.created_at.slice(0, 10) }}</small></div>
     } @empty { <p>Sin comentarios registrados.</p> }
