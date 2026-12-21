@@ -40,6 +40,12 @@ test('la API guarda y actualiza un proyecto desde el servicio web', async ({ req
     });
     expect(response.status()).toBe(201);
     projectId = (await response.json()).id;
+    const deliverable = await request.post('/api/deliverables/', {
+      data: { project: projectId, name: 'Entrega E2E', due_date: '2026-12-15', status: 'delivered' },
+    });
+    expect(deliverable.status()).toBe(201);
+    const progress = await request.get(`/api/projects/${projectId}/`);
+    expect((await progress.json()).progress).toBe(100);
     const updated = await request.patch(`/api/projects/${projectId}/`, {
       data: { status: 'completed' },
     });

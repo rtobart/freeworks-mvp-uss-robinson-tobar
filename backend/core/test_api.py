@@ -1,3 +1,6 @@
+from datetime import date
+from unittest.mock import patch
+
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -69,3 +72,26 @@ class ProjectApiTests(APITestCase):
         response = self.client.delete(reverse("client-detail", args=[self.client_record.pk]))
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.assertTrue(Client.objects.filter(pk=self.client_record.pk).exists())
+
+    def test_progress_and_effective_status(self):
+        project = Project.objects.create(**self.project_data_without_client())
+        detail = reverse("project-detail", args=[project.pk])
+        self.assertEqual(self.client.get(detail).data["progress"], 0)
+        Deliverable.objects.create(
+            project=project, name="Uno", due_date="2026-12-10", status=Deliverable.Status.DELIVERED,
+        )
+        Deliverable.objects.create(project=project, name="Dos", due_date="2026-12-15")
+        with patch("core.models.timezone.localdate", return_value=date(2026, 12, 21)):
+            response = self.client.get(detail)
+        self.assertEqual(response.data["progress"], 50)
+        self.assertEqual(response.data["effective_status"], "delayed")
+        response = self.client.patch(detail, {"status": "completed"}, format="json")
+        self.assertEqual(response.data["effective_status"], "completed")
+
+    def test_progress_and_status_are_read_only(self):
+        response = self.client.post(reverse("project-list"), {
+            **self.project_data, "progress": 100, "effective_status": "completed",
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["progress"], 0)
+        self.assertNotEqual(response.data["effective_status"], "completed")

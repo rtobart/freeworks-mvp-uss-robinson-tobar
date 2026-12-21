@@ -55,3 +55,9 @@ class ProjectModelTests(TestCase):
         self.project.delete()
         self.assertFalse(Deliverable.objects.exists())
         self.assertFalse(Comment.objects.exists())
+
+    def test_project_due_today_is_not_delayed(self):
+        from django.utils import timezone
+
+        self.project.due_date = timezone.localdate()
+        self.assertEqual(self.project.effective_status, Project.Status.PENDING)

@@ -71,3 +71,5 @@ npm run test:e2e
 Los recursos están disponibles en `/api/clients/`, `/api/projects/`, `/api/deliverables/` y `/api/comments/`. Cada recurso permite listar, crear, consultar, actualizar y eliminar mediante su identificador.
 
 Los proyectos requieren un cliente y fechas válidas. Un cliente con proyectos asociados se conserva al intentar eliminarlo.
+
+Los proyectos incluyen `progress`, el porcentaje de entregables entregados, y `effective_status`, el estado calculado según la fecha límite. Los proyectos finalizados conservan ese estado aunque la fecha haya pasado. El campo `status` se puede actualizar manualmente.

@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Count, Q
+from django.utils import timezone
 
 
 class Client(models.Model):
@@ -29,6 +31,27 @@ class Project(models.Model):
     due_date = models.DateField()
     priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.MEDIUM)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+
+    @property
+    def progress(self):
+        if hasattr(self, "total_deliverables") and hasattr(self, "delivered_deliverables"):
+            total = self.total_deliverables
+            delivered = self.delivered_deliverables
+        else:
+            counts = self.deliverables.aggregate(
+                total=Count("id"),
+                delivered=Count("id", filter=Q(status=Deliverable.Status.DELIVERED)),
+            )
+            total, delivered = counts["total"], counts["delivered"]
+        return round(delivered * 100 / total, 2) if total else 0
+
+    @property
+    def effective_status(self):
+        if self.status == self.Status.COMPLETED:
+            return self.Status.COMPLETED
+        if self.due_date and self.due_date < timezone.localdate():
+            return self.Status.DELAYED
+        return self.status
 
     def clean(self):
         super().clean()
