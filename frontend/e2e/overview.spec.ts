@@ -131,3 +131,18 @@ test('los formularios crean y editan proyectos y entregables', async ({ page, re
     await request.delete(`/api/clients/${client.id}/`);
   }
 });
+
+test('el tablero resume los proyectos reales por estado y progreso', async ({ page, request }) => {
+  const response = await request.get('/api/projects/');
+  expect(response.status()).toBe(200);
+  const projects: { progress: number; effective_status: string }[] = await response.json();
+  const average = projects.length
+    ? Math.round(projects.reduce((sum, project) => sum + project.progress, 0) / projects.length)
+    : 0;
+  const delayed = projects.filter((project) => project.effective_status === 'delayed').length;
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Actividad de proyectos' })).toBeVisible();
+  await expect(page.locator('.metrics > div').filter({ hasText: 'Progreso promedio' })).toContainText(`${average}%`);
+  await expect(page.locator('.metrics > div').filter({ hasText: 'Atrasados' })).toContainText(String(delayed));
+  await expect(page.locator('.metrics > div').filter({ hasText: 'Proyectos' })).toContainText(String(projects.length));
+});

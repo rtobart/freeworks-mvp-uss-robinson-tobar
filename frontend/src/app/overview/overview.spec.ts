@@ -16,6 +16,7 @@ describe('Overview', () => {
     const fixture = TestBed.createComponent(Overview);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    http.expectOne('/api/projects/').flush([]);
     http.expectOne('/api/').flush({}, { status: 503, statusText: 'Unavailable' });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Sin conexión');
