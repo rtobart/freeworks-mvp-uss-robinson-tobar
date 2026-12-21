@@ -39,6 +39,7 @@ class DeliverableSerializer(serializers.ModelSerializer):
 
 
 class CommentSerializer(serializers.ModelSerializer):
+    content = serializers.CharField(min_length=3, max_length=2000)
     class Meta:
         model = Comment
         fields = ["id", "project", "content", "created_at"]
