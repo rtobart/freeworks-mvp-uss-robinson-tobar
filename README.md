@@ -73,3 +73,13 @@ Los recursos están disponibles en `/api/clients/`, `/api/projects/`, `/api/deli
 Los proyectos requieren un cliente y fechas válidas. Un cliente con proyectos asociados se conserva al intentar eliminarlo.
 
 Los proyectos incluyen `progress`, el porcentaje de entregables entregados, y `effective_status`, el estado calculado según la fecha límite. Los proyectos finalizados conservan ese estado aunque la fecha haya pasado. El campo `status` se puede actualizar manualmente.
+
+## Datos de demostración
+
+Para visualizar proyectos ficticios con nombres chilenos, entregables y comentarios
+
+```bash
+docker compose exec backend python manage.py seed_demo
+```
+
+Abre http://localhost:4200 y entra en Proyectos. El comando puede ejecutarse varias veces sin duplicar los ejemplos. La carga es opcional y conserva los registros existentes.

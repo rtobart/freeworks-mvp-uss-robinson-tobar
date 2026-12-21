@@ -1,8 +1,10 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Api } from '../core/api';
 
 @Component({
   selector: 'app-overview',
+  imports: [RouterLink],
   templateUrl: './overview.html',
   styleUrl: './overview.css',
 })

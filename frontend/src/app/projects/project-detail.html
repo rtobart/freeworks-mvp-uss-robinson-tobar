@@ -1,0 +1,39 @@
+<a class="back" routerLink="/projects">← Proyectos</a>
+@if (state() === 'loading') {
+  <p role="status">Cargando proyecto…</p>
+} @else if (state() === 'error') {
+  <p role="alert">No se pudo cargar el proyecto.</p>
+  <button (click)="load()">Reintentar</button>
+} @else if (project(); as item) {
+  <h1>{{ item.name }}</h1>
+  <p class="intro">{{ item.description }}</p>
+  <div class="project-meta">
+    <span>Cliente · {{ item.client_name }}</span>
+    <span>{{ statuses[item.effective_status] }}</span>
+    <span>Prioridad {{ priorities[item.priority] }}</span>
+    <span>Inicio {{ item.start_date }}</span>
+    <span>Vence {{ item.due_date }}</span>
+  </div>
+  <section>
+    <h2>Progreso</h2>
+    <p>{{ item.progress }}% entregado</p>
+    <progress [value]="item.progress" max="100" aria-label="Progreso del proyecto"></progress>
+  </section>
+  <section>
+    <h2>Entregables</h2>
+    @for (entry of deliverables(); track entry.id) {
+      <div class="entry">
+        <strong>{{ entry.name }}</strong>
+        <p>{{ entry.description }}</p>
+        <p>{{ entry.status === 'delivered' ? 'Entregado' : 'Pendiente' }} · {{ entry.due_date }}</p>
+        @if (entry.simulated_file) { <p>Archivo: {{ entry.simulated_file }}</p> }
+      </div>
+    } @empty { <p>Sin entregables registrados.</p> }
+  </section>
+  <section>
+    <h2>Comentarios</h2>
+    @for (comment of comments(); track comment.id) {
+      <div class="entry"><p>{{ comment.content }}</p><small>{{ comment.created_at.slice(0, 10) }}</small></div>
+    } @empty { <p>Sin comentarios registrados.</p> }
+  </section>
+}

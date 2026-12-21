@@ -39,11 +39,22 @@ class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
 
 
-class DeliverableViewSet(viewsets.ModelViewSet):
+class ProjectResourceMixin:
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        project = self.request.query_params.get("project")
+        if project is not None:
+            if not project.isdecimal():
+                return queryset.none()
+            queryset = queryset.filter(project_id=project)
+        return queryset
+
+
+class DeliverableViewSet(ProjectResourceMixin, viewsets.ModelViewSet):
     queryset = Deliverable.objects.select_related("project").order_by("id")
     serializer_class = DeliverableSerializer
 
 
-class CommentViewSet(viewsets.ModelViewSet):
+class CommentViewSet(ProjectResourceMixin, viewsets.ModelViewSet):
     queryset = Comment.objects.select_related("project").order_by("-created_at", "-id")
     serializer_class = CommentSerializer
