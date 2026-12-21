@@ -22,3 +22,32 @@ test('el resumen se adapta a una pantalla móvil', async ({ page }) => {
   await expect(page.getByText('Conectado', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('la API guarda y actualiza un proyecto desde el servicio web', async ({ request }) => {
+  const clientResponse = await request.post('/api/clients/', {
+    data: { name: 'Cliente E2E', email: `e2e-${Date.now()}@example.com` },
+  });
+  expect(clientResponse.status()).toBe(201);
+  const client = await clientResponse.json();
+  let projectId: number | undefined;
+
+  try {
+    const response = await request.post('/api/projects/', {
+      data: {
+        client: client.id, name: 'Proyecto E2E',
+        start_date: '2026-12-01', due_date: '2026-12-20',
+      },
+    });
+    expect(response.status()).toBe(201);
+    projectId = (await response.json()).id;
+    const updated = await request.patch(`/api/projects/${projectId}/`, {
+      data: { status: 'completed' },
+    });
+    expect(updated.status()).toBe(200);
+    const saved = await request.get(`/api/projects/${projectId}/`);
+    expect((await saved.json()).status).toBe('completed');
+  } finally {
+    if (projectId) await request.delete(`/api/projects/${projectId}/`);
+    await request.delete(`/api/clients/${client.id}/`);
+  }
+});
