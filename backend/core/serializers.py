@@ -15,10 +15,11 @@ class ProjectSerializer(serializers.ModelSerializer):
     client_name = serializers.CharField(source="client.name", read_only=True)
     progress = serializers.ReadOnlyField()
     effective_status = serializers.ReadOnlyField()
+    is_due_soon = serializers.ReadOnlyField()
 
     class Meta:
         model = Project
-        fields = ["id", "client", "client_name", "name", "description", "start_date", "due_date", "priority", "status", "progress", "effective_status"]
+        fields = ["id", "client", "client_name", "name", "description", "start_date", "due_date", "priority", "status", "progress", "effective_status", "is_due_soon"]
 
     def validate(self, attrs):
         start_date = attrs.get("start_date", self.instance.start_date if self.instance else None)

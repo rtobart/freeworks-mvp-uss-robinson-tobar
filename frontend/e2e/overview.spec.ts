@@ -146,3 +146,34 @@ test('el tablero resume los proyectos reales por estado y progreso', async ({ pa
   await expect(page.locator('.metrics > div').filter({ hasText: 'Atrasados' })).toContainText(String(delayed));
   await expect(page.locator('.metrics > div').filter({ hasText: 'Proyectos' })).toContainText(String(projects.length));
 });
+
+test('la búsqueda y los filtros encuentran un proyecto por entregable', async ({ page, request }) => {
+  const clientResponse = await request.post('/api/clients/', {
+    data: { name: 'Ignacio Vega', email: `filter-${Date.now()}@example.com` },
+  });
+  expect(clientResponse.status()).toBe(201);
+  const client = await clientResponse.json();
+  let projectId: number | undefined;
+  try {
+    const response = await request.post('/api/projects/', {
+      data: { client: client.id, name: 'Portal de Ignacio', start_date: '2027-01-01',
+        due_date: '2027-12-01', priority: 'high', status: 'in_progress' },
+    });
+    expect(response.status()).toBe(201);
+    projectId = (await response.json()).id;
+    expect((await request.post('/api/deliverables/', {
+      data: { project: projectId, name: 'Prototipo único Ignacio', due_date: '2027-03-01' },
+    })).status()).toBe(201);
+    await page.goto('/projects');
+    await page.getByLabel('Buscar').fill('Prototipo único Ignacio');
+    await page.getByLabel('Prioridad').selectOption('high');
+    await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+    await expect(page.getByRole('link', { name: /Portal de Ignacio/ })).toBeVisible();
+    await expect(page.locator('.project-row')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Limpiar' }).click();
+    await expect(page).not.toHaveURL(/q=/);
+  } finally {
+    if (projectId) await request.delete(`/api/projects/${projectId}/`);
+    await request.delete(`/api/clients/${client.id}/`);
+  }
+});

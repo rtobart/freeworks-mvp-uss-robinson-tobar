@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Count, Q
@@ -44,6 +46,13 @@ class Project(models.Model):
             )
             total, delivered = counts["total"], counts["delivered"]
         return round(delivered * 100 / total, 2) if total else 0
+
+    @property
+    def is_due_soon(self):
+        today = timezone.localdate()
+        return self.effective_status not in (self.Status.COMPLETED, self.Status.DELAYED) and (
+            today <= self.due_date <= today + timedelta(days=7)
+        )
 
     @property
     def effective_status(self):

@@ -47,3 +47,7 @@ button:disabled { opacity: .6; cursor: wait; }
   .metrics span { font-size: 12px; }
   .metrics strong { font-size: 22px; }
 }
+.attention { margin-top: 25px; border-top: 1px solid #e7e6e2; padding-top: 16px; }
+.attention h3 { font-size: 16px; margin-bottom: 8px; }
+.attention a { color: #514c43; text-underline-offset: 3px; font-size: 14px; }
+.attention p { margin: 4px 0; font-size: 14px; }
