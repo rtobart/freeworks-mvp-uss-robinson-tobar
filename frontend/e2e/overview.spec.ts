@@ -177,3 +177,60 @@ test('la búsqueda y los filtros encuentran un proyecto por entregable', async (
     await request.delete(`/api/clients/${client.id}/`);
   }
 });
+
+test('flujo completo de gestión desde el panel', async ({ page, request }) => {
+  const email = `flujo-${Date.now()}@example.com`;
+  let projectId: number | undefined;
+  let clientId: number | undefined;
+  try {
+    await page.goto('/projects/new');
+    await page.getByRole('button', { name: 'Agregar cliente' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Daniela Araya');
+    await page.getByLabel('Correo').fill(email);
+    await page.getByRole('button', { name: 'Guardar cliente' }).click();
+    await expect(page.getByLabel('Cliente', { exact: true }).locator('option:checked')).toHaveText('Daniela Araya');
+    await page.getByLabel('Nombre del proyecto').fill('Sitio de Daniela');
+    await page.getByLabel('Descripción').fill('Portal de servicios');
+    await page.getByLabel('Fecha de inicio').fill('2027-01-01');
+    await page.getByLabel('Fecha límite').fill('2027-12-20');
+    await page.getByLabel('Prioridad').selectOption('high');
+    await page.getByLabel('Estado').selectOption('in_progress');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByRole('heading', { name: 'Sitio de Daniela' })).toBeVisible();
+    projectId = Number(new URL(page.url()).pathname.split('/').pop());
+    const project = await (await request.get(`/api/projects/${projectId}/`)).json();
+    clientId = project.client;
+    await page.getByRole('link', { name: 'Agregar entregable' }).click();
+    await page.getByLabel('Nombre del entregable').fill('Diseño Daniela');
+    await page.getByLabel('Fecha límite').fill('2027-04-01');
+    await page.getByLabel('Estado').selectOption('delivered');
+    await page.getByRole('button', { name: 'Guardar entregable' }).click();
+    await expect(page.getByText('100% entregado')).toBeVisible();
+    await page.getByLabel('Nuevo comentario').fill('Entrega aprobada por Daniela.');
+    await page.getByRole('button', { name: 'Guardar comentario' }).click();
+    await expect(page.getByText('Entrega aprobada por Daniela.')).toBeVisible();
+    await page.getByRole('link', { name: 'Editar proyecto' }).click();
+    await page.getByLabel('Estado').selectOption('completed');
+    await page.getByRole('button', { name: 'Guardar proyecto' }).click();
+    await expect(page.getByText('Finalizado', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: '← Proyectos' }).click();
+    await page.getByLabel('Buscar').fill('Sitio de Daniela');
+    await page.getByLabel('Estado').selectOption('completed');
+    await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+    await expect(page.getByRole('link', { name: /Sitio de Daniela/ })).toBeVisible();
+    await page.getByRole('link', { name: 'Resumen', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Actividad de proyectos' })).toBeVisible();
+  } finally {
+    if (!clientId) {
+      const clients: { id: number; email: string }[] = await (await request.get('/api/clients/')).json();
+      clientId = clients.find((client) => client.email === email)?.id;
+    }
+    if (clientId) {
+      const projects: { id: number; client: number }[] = await (await request.get('/api/projects/')).json();
+      for (const project of projects.filter((item) => item.client === clientId)) {
+        await request.delete(`/api/projects/${project.id}/`);
+      }
+      await request.delete(`/api/clients/${clientId}/`);
+    }
+  }
+});
