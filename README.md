@@ -65,3 +65,9 @@ Pruebas E2E con los servicios Docker activos, desde `frontend`
 npx playwright install chromium
 npm run test:e2e
 ```
+
+## API REST
+
+Los recursos están disponibles en `/api/clients/`, `/api/projects/`, `/api/deliverables/` y `/api/comments/`. Cada recurso permite listar, crear, consultar, actualizar y eliminar mediante su identificador.
+
+Los proyectos requieren un cliente y fechas válidas. Un cliente con proyectos asociados se conserva al intentar eliminarlo.

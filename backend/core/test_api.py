@@ -1,0 +1,71 @@
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from .models import Client, Comment, Deliverable, Project
+
+
+class ProjectApiTests(APITestCase):
+    def setUp(self):
+        self.client_record = Client.objects.create(name="Cliente", email="cliente@example.com")
+        self.project_data = {
+            "client": self.client_record.pk,
+            "name": "Sitio web",
+            "description": "Portal del cliente",
+            "start_date": "2026-12-01",
+            "due_date": "2026-12-20",
+            "priority": "high",
+            "status": "in_progress",
+        }
+
+    def test_project_crud(self):
+        response = self.client.post(reverse("project-list"), self.project_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        project_id = response.data["id"]
+        detail = reverse("project-detail", args=[project_id])
+        self.assertEqual(self.client.get(detail).status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(reverse("project-list")).data[0]["name"], "Sitio web")
+        self.assertEqual(self.client.patch(detail, {"status": "completed"}, format="json").status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.delete(detail).status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Project.objects.exists())
+
+    def test_project_rejects_invalid_dates_on_create_and_update(self):
+        invalid = {**self.project_data, "due_date": "2026-11-30"}
+        response = self.client.post(reverse("project-list"), invalid, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("due_date", response.data)
+        project = Project.objects.create(**self.project_data_without_client())
+        response = self.client.patch(reverse("project-detail", args=[project.pk]), {
+            "start_date": "2026-12-21"
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def project_data_without_client(self):
+        return {**self.project_data, "client": self.client_record}
+
+    def test_related_resources(self):
+        project = Project.objects.create(**self.project_data_without_client())
+        deliverable = self.client.post(reverse("deliverable-list"), {
+            "project": project.pk, "name": "Diseño", "due_date": "2026-12-15",
+            "simulated_file": "diseno.pdf",
+        }, format="json")
+        comment = self.client.post(reverse("comment-list"), {
+            "project": project.pk, "content": "Se ve bien.",
+        }, format="json")
+        self.assertEqual(deliverable.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(comment.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(Deliverable.objects.filter(project=project).exists())
+        self.assertTrue(Comment.objects.filter(project=project).exists())
+
+    def test_client_validation(self):
+        response = self.client.post(reverse("client-list"), {
+            "name": "Otro", "email": "cliente@example.com",
+        }, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", response.data)
+
+    def test_client_with_projects_cannot_be_deleted(self):
+        Project.objects.create(**self.project_data_without_client())
+        response = self.client.delete(reverse("client-detail", args=[self.client_record.pk]))
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertTrue(Client.objects.filter(pk=self.client_record.pk).exists())

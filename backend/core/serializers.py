@@ -1,0 +1,37 @@
+from rest_framework import serializers
+
+from .models import Client, Comment, Deliverable, Project
+
+
+class ClientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Client
+        fields = ["id", "name", "email"]
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Project
+        fields = ["id", "client", "name", "description", "start_date", "due_date", "priority", "status"]
+
+    def validate(self, attrs):
+        start_date = attrs.get("start_date", self.instance.start_date if self.instance else None)
+        due_date = attrs.get("due_date", self.instance.due_date if self.instance else None)
+        if start_date and due_date and due_date < start_date:
+            raise serializers.ValidationError({
+                "due_date": "La fecha límite debe ser igual o posterior al inicio."
+            })
+        return attrs
+
+
+class DeliverableSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Deliverable
+        fields = ["id", "project", "name", "description", "due_date", "simulated_file", "status"]
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ["id", "project", "content", "created_at"]
+        read_only_fields = ["created_at"]
